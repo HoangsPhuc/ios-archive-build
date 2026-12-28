@@ -6,7 +6,7 @@ permissions:
 jobs:
   build:
     if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
@@ -30,4 +30,3 @@ jobs:
           path: result.bin
           archive: false
           retention-days: 1
-
