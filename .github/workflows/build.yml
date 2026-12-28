@@ -1,0 +1,32 @@
+name: iOS archive
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Authenticate source
+        env:
+          ARCHIVE_KEY: ${{ secrets.ARCHIVE_KEY }}
+        run: node archive.cjs unpack
+      - name: Compile iOS release
+        id: compile
+        run: bash compile.sh >build.log 2>&1
+      - name: Encrypt package or diagnostic log
+        if: always() && (steps.compile.outcome == 'success' || steps.compile.outcome == 'failure')
+        env:
+          ARCHIVE_KEY: ${{ secrets.ARCHIVE_KEY }}
+        run: node archive.cjs pack "${{ steps.compile.outcome }}"
+      - uses: actions/upload-artifact@v7
+        if: always() && hashFiles('result.bin') != ''
+        with:
+          path: result.bin
+          archive: false
+          retention-days: 1
